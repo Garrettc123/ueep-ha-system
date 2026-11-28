@@ -38,7 +38,7 @@ DB_CONFIG = {
     'host': os.getenv('DB_HOST', 'postgres'),
     'database': os.getenv('DB_NAME', 'ueep_core'),
     'user': os.getenv('DB_USER', 'ueep_admin'),
-    'password': os.getenv('DB_PASSWORD', 'SecurePassword123!'),
+    'password': os.environ['DB_PASSWORD'],
     'port': int(os.getenv('DB_PORT', '5432'))
 }
 
@@ -344,11 +344,8 @@ def health():
 @app.route('/ready')
 @track_metrics
 def ready():
-    """Readiness probe for Kubernetes"""
-    return jsonify({
-        'status': 'ready',
-        'timestamp': datetime.utcnow().isoformat()
-    }), 200
+    """Report ready only when PostgreSQL and Redis health checks succeed."""
+    return health()
 
 @app.route('/metrics')
 def metrics():
