@@ -8,12 +8,12 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-ueep_core}
       POSTGRES_USER: ${POSTGRES_USER:-ueep_admin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-SecurePassword123!}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set securely}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ueep_admin -d ueep_core"]
       interval: 10s
@@ -28,7 +28,7 @@ services:
     image: redis:7-alpine
     container_name: ueep-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -47,13 +47,13 @@ services:
       - DB_PORT=5432
       - DB_NAME=${DB_NAME:-ueep_core}
       - DB_USER=${DB_USER:-ueep_admin}
-      - DB_PASSWORD=${DB_PASSWORD:-SecurePassword123!}
+      - DB_PASSWORD=${DB_PASSWORD:?DB_PASSWORD must be set securely}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - ENVIRONMENT=production
       - LOG_LEVEL=INFO
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -78,13 +78,13 @@ services:
       - DB_PORT=5432
       - DB_NAME=${DB_NAME:-ueep_core}
       - DB_USER=${DB_USER:-ueep_admin}
-      - DB_PASSWORD=${DB_PASSWORD:-SecurePassword123!}
+      - DB_PASSWORD=${DB_PASSWORD:?DB_PASSWORD must be set securely}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - ENVIRONMENT=production
       - LOG_LEVEL=INFO
     ports:
-      - "5001:5000"
+      - "127.0.0.1:5001:5000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -109,13 +109,13 @@ services:
       - DB_PORT=5432
       - DB_NAME=${DB_NAME:-ueep_core}
       - DB_USER=${DB_USER:-ueep_admin}
-      - DB_PASSWORD=${DB_PASSWORD:-SecurePassword123!}
+      - DB_PASSWORD=${DB_PASSWORD:?DB_PASSWORD must be set securely}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - ENVIRONMENT=production
       - LOG_LEVEL=INFO
     ports:
-      - "5002:5000"
+      - "127.0.0.1:5002:5000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -166,7 +166,7 @@ services:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     networks:
       - ueep-network
     restart: unless-stopped
@@ -176,11 +176,11 @@ services:
     image: grafana/grafana:latest
     container_name: ueep-grafana
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:-AdminPassword123!}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:?Set GF_SECURITY_ADMIN_PASSWORD securely}
     volumes:
       - grafana_data:/var/lib/grafana
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - prometheus
     networks:
