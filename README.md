@@ -1,6 +1,6 @@
-# 🚀 UEEP Production High Availability System
+# UEEP High Availability — deployment candidate
 
-**Enterprise-grade High Availability system with automated GitHub Actions deployment**
+**Release state: NOT production-certified.** The Compose topology is a deployment candidate, not verified evidence of 3 running replicas, a production SLA, throughput, or failover. GitHub Actions runs source and image validation only; it does not deploy services to an ephemeral GitHub runner. **Do not claim 99.9% availability, sub-100ms p95 latency, or 1,000 req/s without production measurements.**
 
 [![Deploy](https://github.com/Garrettc123/ueep-ha-system/actions/workflows/deploy.yml/badge.svg)](https://github.com/Garrettc123/ueep-ha-system/actions/workflows/deploy.yml)
 [![Health Check](https://github.com/Garrettc123/ueep-ha-system/actions/workflows/health-check.yml/badge.svg)](https://github.com/Garrettc123/ueep-ha-system/actions/workflows/health-check.yml)
@@ -47,16 +47,9 @@ Monitoring:
 
 ## 🚀 Quick Start
 
-### Deploy via GitHub Actions (Recommended)
+### Verified-build CI and controlled deployment
 
-1. Configure secrets in GitHub:
-   - `DB_PASSWORD`
-   - `GRAFANA_PASSWORD`
-
-2. Go to **Actions** tab
-3. Click **Deploy UEEP Production HA System**
-4. Click **Run workflow**
-5. Wait ~5 minutes
+GitHub Actions validates Python syntax, Compose configuration and a container image build; it **does not publish secrets or automatically deploy**. Provision a secured Docker Compose host separately and supply `DB_PASSWORD` and `GF_SECURITY_ADMIN_PASSWORD` via its protected secret manager before any rollout. See [SECURITY_RELEASE.md](SECURITY_RELEASE.md) for exact gates. Do not store these values in GitHub commits, logs, issue comments or chat.
 
 ### Deploy Locally
 
