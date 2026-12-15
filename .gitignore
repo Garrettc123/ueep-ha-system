@@ -37,9 +37,10 @@ env/
 *~
 .DS_Store
 
-# Environment variables
-.env.local
-.env.*.local
+# Environment variables (never commit real settings or passwords)
+.env
+.env.*
+!.env.example
 
 # Docker
 .dockerignore
